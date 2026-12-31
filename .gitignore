@@ -1,8 +1,0 @@
-# Jangan pernah unggah kunci tanda tangan ke repo publik
-*.keystore
-*.jks
-*.b64.txt
-local.properties
-.gradle/
-build/
-.idea/
