@@ -66,11 +66,18 @@ export default async function handler(req, res) {
 
     if (action === 'create') {
       const dev = String(b.deviceId || '').slice(0, 64);
-      const type = b.type === 'pack' ? 'pack' : 'frame';
+      const type = ['pack','coin'].includes(b.type) ? b.type : 'frame';
       const id = String(b.id || '');
       if (dev.length < 8 || !id) return res.status(400).json({ error: 'Data tidak lengkap' });
       let item;
-      if (type === 'frame') {
+      if (type === 'coin') {
+        // harga selalu dari server, bukan dari HP
+        const { data } = await readDoc('snapin/catalog-', { packs: [] });
+        const list = data.packs && data.packs.length ? data.packs : [{ coins: 10, price: 5000 }, { coins: 25, price: 10000 }, { coins: 60, price: 20000 }, { coins: 150, price: 45000 }];
+        const c = list.find((x) => String(x.coins) === id);
+        if (!c) return res.status(404).json({ error: 'Paket koin tidak ditemukan' });
+        item = { label: c.coins + ' koin', base: Number(String(c.price).replace(/\D/g, '')), grant: { coins: Number(c.coins) } };
+      } else if (type === 'frame') {
         const { frames } = await readFrames();
         const f = frames.find((x) => x.id === id);
         const { settings: st } = await readSettings();
@@ -139,7 +146,7 @@ export default async function handler(req, res) {
       (g.ids || []).forEach((id) => { tokens.ids[id] = unlockToken(p.dev, id); });
       (g.features || []).forEach((k) => { tokens.features[k] = unlockToken(p.dev, 'feature:' + k); });
       recordSale(p, amt);
-      return res.status(200).json({ ok: true, status: 'selesai', label: p.label, tokens });
+      return res.status(200).json({ ok: true, status: 'selesai', label: p.label, ext: p.ext, coins: g.coins || 0, tokens });
     }
 
     return res.status(400).json({ error: 'Aksi tidak dikenal' });

@@ -1,0 +1,9 @@
+{
+  "name": "snapin-web-admin",
+  "main": "worker.js",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "keep_vars": true,
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "vars": { "SUPABASE_URL": "https://avxhmmbwxpjzhkdgejxc.supabase.co" }
+}

@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Katalog Snapin</title>
+<style>body{font:15px sans-serif;margin:14px}div{border:1px solid #ccc;border-radius:12px;padding:8px;margin:8px 0}input,button{font:inherit;padding:8px;margin:3px 0;max-width:100%}</style>
+<h2>Katalog Marketplace</h2><input id=pw type=password placeholder="Password admin"><p>Isi hanya yang mau diubah.</p><section id=p></section><h3>Paket top up</h3><section id=t></section><button id=s>Simpan</button><p id=m></p>
+<script>
+const P=document.getElementById('p'),T=document.getElementById('t'),M=document.getElementById('m');
+const box=(el,html,v)=>{const d=document.createElement('div');d.innerHTML=html;el.appendChild(d);d.querySelectorAll('[name]').forEach(i=>{const x=v[i.name];if(i.type==='checkbox')i.checked=!!x;else i.value=x??''})};
+const NAMA='Ceri Perangko|Polkadot Label|Scrapbook Manis|Kayu Hangat|Polkadot Maroon|Sage Ceri|Peach Ceri|Gingham Pink|Kayu Jati|Gingham Langit|Gingham Sage|Garis Biru|Maroon Dots|Kayu Jati|Pesta Stiker|Sage Dots|Peach Dots|Ceri dan Pita|Bintang Kayu|Kata Manis'.split('|');
+fetch('/api/catalog').then(r=>r.json()).then(c=>{
+'k1 k2 k3 w1 w2 w3 w4 f1 f2 f3 f4 c1 c2 c3 c4 c5 c6 s1 s2 s3'.split(' ').forEach(id=>box(P,'<b>'+NAMA['k1 k2 k3 w1 w2 w3 w4 f1 f2 f3 f4 c1 c2 c3 c4 c5 c6 s1 s2 s3'.split(' ').indexOf(id)]+'</b> ('+id+')<br><input name=name placeholder=Nama><input name=price type=number placeholder="Harga koin"><input name=desc placeholder=Deskripsi><label><input name=hidden type=checkbox> Sembunyikan</label>',Object.assign({},(c.products||[]).find(x=>x.id===id)),P.dataset.id=id));
+[...P.children].forEach((d,i)=>d.dataset.id='k1 k2 k3 w1 w2 w3 w4 f1 f2 f3 f4 c1 c2 c3 c4 c5 c6 s1 s2 s3'.split(' ')[i]);
+for(let i=0;i<4;i++)box(T,'<input name=coins type=number placeholder=Koin><input name=price placeholder="Harga Rp"><input name=label placeholder=Label>',(c.packs||[])[i]||{})});
+const val=d=>{const o={};d.querySelectorAll('[name]').forEach(i=>{const v=i.type==='checkbox'?i.checked:i.value;if(v!==''&&v!==false)o[i.name]=i.type==='number'?+v:v});return o};
+document.getElementById('s').onclick=async()=>{const body={products:[...P.children].map(d=>Object.assign({id:d.dataset.id},val(d))).filter(o=>Object.keys(o).length>1),packs:[...T.children].map(val).filter(o=>o.coins&&o.price)};
+const r=await fetch('/api/catalog',{method:'POST',headers:{'Content-Type':'application/json','x-admin-password':document.getElementById('pw').value},body:JSON.stringify(body)});const j=await r.json();M.textContent=r.ok?'Tersimpan':j.error};
+</script>
