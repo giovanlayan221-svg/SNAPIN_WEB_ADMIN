@@ -95,7 +95,7 @@ export default async function handler(req, res) {
       if (base < MIN_IDR || base > MAX_IDR) return res.status(400).json({ error: 'Harga tidak valid' });
       const ext = extId(), now = Date.now();
       let r;
-      try { r = await payCreate(ext, base, 'Snapin ' + item.label); }
+      try { r = await payCreate(ext, base, 'Snapin - template foto digital'); }
       catch (e) {
         // "reason" aman ditampilkan (tidak memuat kunci): membantu mencari tahu kenapa QRIS gagal dibuat
         const reason = String((e && e.code) || 'ERR') + ': ' + String((e && e.message) || '').slice(0, 100);
