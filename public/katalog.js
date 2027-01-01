@@ -83,7 +83,7 @@ $('b-buat').onclick=async()=>{const m=$('b-msg'),b=$('b-buat'),name=$('b-nama').
 async function muat(){M.textContent='Memuat...';M.className='msg';S.disabled=$('kat-tambah').disabled=true;
   try{const[d,c,pk]=await Promise.all([json('/produk.json'),json('/api/catalog'),json('/api/catalog?paket=1').catch(()=>({items:[]}))]);
     DEF=d;LAMA=c.products||[];
-    const unggahan=(pk.items||[]).map(kartuUnggahan);const bd=await json('/api/catalog?bundel=1');daftarBundel([...(pk.items||[]).map(p=>Object.assign({},p,{gambar:(p.images||[])[0]||''})),...d.items.map(p=>Object.assign({},p,{gambar:'/pv/'+p.id+'.webp',name:(LAMA.find(x=>x.id===p.id)||{}).name||p.name}))],bd.items||[]);
+    const unggahan=(pk.items||[]).map(kartuUnggahan);let bdErr='';const bd=await json('/api/catalog?bundel=1').catch(e=>{bdErr=e.message;return{items:[]}});daftarBundel([...(pk.items||[]).map(p=>Object.assign({},p,{gambar:(p.images||[])[0]||''})),...d.items.map(p=>Object.assign({},p,{gambar:'/pv/'+p.id+'.webp',name:(LAMA.find(x=>x.id===p.id)||{}).name||p.name}))],bd.items||[]);if(bdErr){$('b-msg').textContent='Daftar bundling gagal dimuat: '+bdErr;$('b-msg').className='msg err'}
     P.replaceChildren(...unggahan,...d.items.map(p=>kartu(p,LAMA.find(x=>x.id===p.id)||{})));
     const ada=c.packs&&c.packs.length?c.packs:d.packs.map(q=>({coins:q[0],price:q[1],label:q[2]}));
     T.replaceChildren(...ada.map(paket));M.textContent='';S.disabled=$('kat-tambah').disabled=false;dimuat=true}
