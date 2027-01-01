@@ -132,6 +132,13 @@
   .pc .hd input{margin:0;flex:none}
   .pc .hd{display:flex;align-items:center;gap:2px;font-size:10px;color:var(--ink)}
   #katalog h2{margin:18px 0 10px}
+  .pc.lebar{grid-column:1/-1}
+  .isi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:320px;overflow-y:auto}
+  .ubin{position:relative}
+  .ubin img{width:100%;height:110px;object-fit:contain;background:#f4eef2;border-radius:8px}
+  .ubin button{position:absolute;top:3px;right:3px;width:28px;height:28px;border:0;border-radius:50%;background:#000a;color:#fff;font-size:17px}
+  .zoom{position:fixed;inset:0;z-index:99;background:#000d;display:flex;align-items:center;justify-content:center;padding:16px}
+  .zoom img{max-width:100%;max-height:100%}
 </style>
 </head>
 <body>
@@ -157,7 +164,8 @@
       <label for="u-desk">Deskripsi</label><textarea id="u-desk"></textarea>
       <label for="u-file">Gambar</label><input type="file" id="u-file" accept="image/*" multiple>
       <p class="muted">Area foto harus hijau (#00FF00) atau transparan. Carousel: satu gambar memanjang, tinggi 1350, lebar 1080 x jumlah slide. Stiker: PNG transparan.</p>
-      <div class="g3" id="u-prev"></div>
+      <p class="muted" id="u-jml"></p>
+      <div class="isi" id="u-prev"></div>
       <button type="button" class="btn pink" id="u-kirim" style="width:100%;margin-top:14px">Upload produk</button>
       <div class="msg" id="u-msg"></div>
     </div>
@@ -167,6 +175,7 @@
       <div class="g3" id="kat-produk"></div>
       <h2>Paket top up</h2>
       <div class="g2" id="kat-packs"></div>
+      <button type="button" class="btn pink" id="kat-tambah" style="width:100%;margin-top:10px" disabled>+ Tambah paket top up</button>
       <button type="button" class="btn" id="kat-simpan" style="width:100%;margin-top:14px" disabled>Simpan katalog</button>
       <div class="msg" id="kat-msg"></div>
     </div>

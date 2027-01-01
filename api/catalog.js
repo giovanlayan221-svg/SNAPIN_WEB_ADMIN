@@ -20,11 +20,17 @@ export default async function handler(req, res) {
           if (!lama.length || !String(name || '').trim()) return res.status(400).json({ error: 'Produk tidak ditemukan atau nama kosong' });
           const isi = JSON.parse((await readBlob(lama[0].url)).buffer.toString());
           Object.assign(isi, { name: String(name).trim(), price: Math.max(0, Number(price) || 0), desc: String(req.body.desc || '').slice(0, 200) });
+          if (Array.isArray(images) && images.length) {
+            isi.images = images; isi.count = images.length;
+            const sisa = (await list({ prefix: 'snapin/paketimg-' + pid + '_', ...opt })).blobs
+              .filter((x) => Number(x.pathname.split('_')[1]) >= images.length);
+            if (sisa.length) await del(sisa.map((x) => x.url), opt);
+          }
           await putAuto('snapin/paket-' + pid + '.json', JSON.stringify(isi), { contentType: 'application/json' });
           return res.status(200).json({ ok: true });
         }
         if (part !== undefined) {
-          if (!okId || !(part >= 0 && part < 40) || !String(data).startsWith('data:image/')) return res.status(400).json({ error: 'Gambar tidak valid' });
+          if (!okId || !(Number.isInteger(part) && part >= 0 && part < 2000) || !String(data).startsWith('data:image/')) return res.status(400).json({ error: 'Gambar tidak valid' });
           await putAuto('snapin/paketimg-' + pid + '_' + Number(part) + '_', data, { contentType: 'text/plain' });
           return res.status(200).json({ ok: true });
         }
