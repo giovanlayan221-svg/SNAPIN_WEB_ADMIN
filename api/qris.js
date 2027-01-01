@@ -26,12 +26,13 @@ function extId() {
 
 async function recordSale(p, total) {
   try {
-    const { data, blobs } = await readDoc(SALES_PREFIX, { sales: [] });
+    const { data, blobs, readError } = await readDoc(SALES_PREFIX, { sales: [] });
+    if (readError) throw readError; // jangan menimpa riwayat kalau gagal dibaca
     const sales = Array.isArray(data.sales) ? data.sales : [];
     if (sales.some((x) => x.ext === p.ext)) return;
     sales.push({ ext: p.ext, at: Date.now(), label: p.label, type: p.type, base: p.base, total, dev: String(p.dev).slice(0, 8) });
     await writeDoc(SALES_PREFIX, { sales: sales.slice(-1000) }, blobs);
-  } catch (e) { /* catatan penjualan hanya pelengkap */ }
+  } catch (e) { console.error('catat penjualan gagal:', e && e.message); }
 }
 
 export default async function handler(req, res) {
@@ -145,7 +146,7 @@ export default async function handler(req, res) {
       if (g.all) tokens.all = unlockToken(p.dev, 'all');
       (g.ids || []).forEach((id) => { tokens.ids[id] = unlockToken(p.dev, id); });
       (g.features || []).forEach((k) => { tokens.features[k] = unlockToken(p.dev, 'feature:' + k); });
-      recordSale(p, amt);
+      await recordSale(p, amt);
       return res.status(200).json({ ok: true, status: 'selesai', label: p.label, ext: p.ext, coins: g.coins || 0, tokens });
     }
 
