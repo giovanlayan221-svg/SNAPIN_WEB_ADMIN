@@ -13,15 +13,15 @@ export default async function handler(req, res) {
       if (req.method === 'POST') {
         const pw = process.env.ADMIN_PASSWORD;
         if (!pw || req.headers['x-admin-password'] !== pw) return res.status(401).json({ error: 'Password salah' });
-        const { del: hapus, name, price, items } = req.body || {};
+        const { del: hapus, cat, name, price, items } = req.body || {};
         if (hapus) {
           const b = all.filter((x) => x.pathname === 'snapin/bundel-' + hapus + '.json');
           if (b.length) await del(b.map((x) => x.url), opt);
           return res.status(200).json({ ok: true });
         }
-        if (!String(name || '').trim() || !Array.isArray(items) || !items.length) return res.status(400).json({ error: 'Data tidak lengkap' });
+        if (!String(name || '').trim() || !Array.isArray(items) || items.length < 2) return res.status(400).json({ error: 'Data tidak lengkap' });
         const id = 'bd' + Date.now();
-        await putAuto('snapin/bundel-' + id + '.json', JSON.stringify({ id, name: String(name).trim().slice(0, 60), price: Math.max(0, Number(price) || 0), items: items.map(String) }), { contentType: 'application/json' });
+        await putAuto('snapin/bundel-' + id + '.json', JSON.stringify({ id, cat: ['kolase', 'bingkai', 'wallpaper', 'animasi', 'carousel', 'stiker'].includes(cat) ? cat : undefined, name: String(name).trim().slice(0, 60), price: Math.max(0, Number(price) || 0), items: items.map(String) }), { contentType: 'application/json' });
         return res.status(200).json({ ok: true });
       }
       const data = await Promise.all(all.map(async (b) => JSON.parse((await readBlob(b.url)).buffer.toString())));

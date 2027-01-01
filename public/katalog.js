@@ -67,8 +67,8 @@ $('kat-tambah').onclick=()=>T.append(paket({}));
 let dipilih=[];
 const bundelApi=async body=>{const r=await fetch('/api/catalog?bundel=1',{method:'POST',headers:{'Content-Type':'application/json','x-admin-password':pass()},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({error:'Server gagal ('+r.status+')'}));if(!r.ok)throw Error(j.error)};
-function daftarBundel(semua,bundel){dipilih=[];$('b-info').textContent='';
-  $('b-pilih').replaceChildren(...semua.map(p=>{const cek=el('input',{type:'checkbox'});
+function daftarBundel(semua,bundel){$('b-cat').onchange=()=>daftarBundel(semua,bundel);dipilih=[];$('b-info').textContent='';
+  $('b-pilih').replaceChildren(...semua.filter(p=>p.cat===$('b-cat').value).map(p=>{const cek=el('input',{type:'checkbox'});
     cek.onchange=()=>{dipilih=cek.checked?[...dipilih,p]:dipilih.filter(x=>x!==p);$('b-info').textContent=dipilih.length?dipilih.length+' produk dipilih':''};
     const img=el('img',{src:p.gambar,alt:p.name,loading:'lazy'});img.onclick=()=>lihat(p.gambar);
     return el('div',{className:'pilih'},img,el('label',{},cek,' '+p.name),el('small',{},CAT[p.cat]))}));
@@ -76,8 +76,8 @@ function daftarBundel(semua,bundel){dipilih=[];$('b-info').textContent='';
     hapus.onclick=async()=>{if(!hapus.dataset.y){hapus.dataset.y=1;hapus.textContent='Ketuk lagi';return}try{await bundelApi({del:b.id});muat()}catch(e){info.textContent=e.message}};
     return el('div',{className:'pc'},el('b',{},b.name),el('small',{},(b.price?b.price+' koin':'Gratis')+' \u00b7 '+isi.length+' produk: '+isi.map(p=>p.name).join(', ')),el('div',{className:'isi'},...isi.map(p=>ubin(p.gambar))),hapus,info)}))}
 $('b-buat').onclick=async()=>{const m=$('b-msg'),b=$('b-buat'),name=$('b-nama').value.trim();m.className='msg';b.disabled=true;
-  try{if(!dipilih.length||!name)throw Error('Pilih produk dan isi nama bundling');m.textContent='Menyimpan...';
-    await bundelApi({name,price:$('b-harga').value,items:dipilih.map(p=>p.id)});
+  try{if(dipilih.length<2||!name)throw Error('Centang minimal 2 produk dan isi nama bundling');m.textContent='Menyimpan...';
+    await bundelApi({cat:$('b-cat').value,name,price:$('b-harga').value,items:dipilih.map(p=>p.id)});
     $('b-nama').value='';await muat();m.textContent='Bundling jadi.';m.className='msg ok'}
   catch(e){m.textContent=e.message;m.className='msg err'}b.disabled=false};
 async function muat(){M.textContent='Memuat...';M.className='msg';S.disabled=$('kat-tambah').disabled=true;
