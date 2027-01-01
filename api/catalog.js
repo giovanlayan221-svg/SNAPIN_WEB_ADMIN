@@ -8,6 +8,25 @@ export default async function handler(req, res) {
   try {
     const token = blobToken();
     const opt = token ? { token } : {};
+    if (req.query && req.query.bundel) {
+      const all = (await list({ prefix: 'snapin/bundel-', ...opt })).blobs;
+      if (req.method === 'POST') {
+        const pw = process.env.ADMIN_PASSWORD;
+        if (!pw || req.headers['x-admin-password'] !== pw) return res.status(401).json({ error: 'Password salah' });
+        const { del: hapus, name, price, items } = req.body || {};
+        if (hapus) {
+          const b = all.filter((x) => x.pathname === 'snapin/bundel-' + hapus + '.json');
+          if (b.length) await del(b.map((x) => x.url), opt);
+          return res.status(200).json({ ok: true });
+        }
+        if (!String(name || '').trim() || !Array.isArray(items) || !items.length) return res.status(400).json({ error: 'Data tidak lengkap' });
+        const id = 'bd' + Date.now();
+        await putAuto('snapin/bundel-' + id + '.json', JSON.stringify({ id, name: String(name).trim().slice(0, 60), price: Math.max(0, Number(price) || 0), items: items.map(String) }), { contentType: 'application/json' });
+        return res.status(200).json({ ok: true });
+      }
+      const data = await Promise.all(all.map(async (b) => JSON.parse((await readBlob(b.url)).buffer.toString())));
+      return res.status(200).json({ items: data });
+    }
     if (req.query && req.query.paket) {
       const all = (await list({ prefix: 'snapin/paket-', ...opt })).blobs;
       if (req.method === 'POST') {
@@ -37,7 +56,7 @@ export default async function handler(req, res) {
         if (hapus) { const img = (await list({ prefix: 'snapin/paketimg-' + hapus + '_', ...opt })).blobs; const b = all.filter((x) => x.pathname.includes(hapus)).concat(img); if (b.length) await del(b.map((x) => x.url), opt); return res.status(200).json({ ok: true }); }
         if (!['bingkai', 'kolase', 'wallpaper', 'carousel', 'stiker'].includes(cat) || !name || !Array.isArray(images) || !images.length) return res.status(400).json({ error: 'Data tidak lengkap' });
         const id = okId ? pid : 'pk' + Date.now();
-        await putAuto('snapin/paket-' + id + '.json', JSON.stringify({ id, cat, name, price: Math.max(0, Number(price) || 0), desc: String(req.body.desc || '').slice(0, 200), images, count }), { contentType: 'application/json' });
+        await putAuto('snapin/paket-' + id + '.json', JSON.stringify({ id, cat, name, price: Math.max(0, Number(price) || 0), desc: String(req.body.desc || '').slice(0, 200), images, count, bundle: Array.isArray(req.body.bundle) ? req.body.bundle.map((x) => String(x).slice(0, 80)) : undefined }), { contentType: 'application/json' });
         return res.status(200).json({ ok: true });
       }
       if (req.query.id) {

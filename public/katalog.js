@@ -36,7 +36,8 @@ function kartuUnggahan(p){const nama=el('input',{value:p.name}),harga=el('input'
   simpan.onclick=()=>kerja(async()=>{info.textContent='Menyimpan...';await kirim(data())});
   hapus.onclick=async()=>{if(!hapus.dataset.y){hapus.dataset.y=1;hapus.textContent='Ketuk lagi';return}try{await kirim({del:p.id});muat()}catch(e){info.textContent=e.message}};
   gambar();
-  return el('div',{className:'pc lebar'},el('small',{},CAT[p.cat]+' \u00b7 unggahan'),jml,grid,el('label',{},'Tambah foto',tambah),isian('Nama',nama),isian('Harga koin',harga),isian('Deskripsi',desk),simpan,hapus,info)}
+  return el('div',{className:'pc lebar'},el('small',{},CAT[p.cat]+' \u00b7 unggahan'),jml,grid,el('label',{},'Tambah foto',tambah),isian('Nama',nama),isian('Harga koin',harga),isian('Deskripsi',desk),simpan,hapus,info,
+    p.bundle?el('small',{},'Isi '+p.bundle.length+' produk: '+p.bundle.join(', ')):'')}
 /* upload: perkecil gambar, pastikan ada area foto, kirim satu per satu */
 async function olah(f,cat){const i=await createImageBitmap(f),car=cat==='carousel';let q=Math.min(1,car?1350/i.height:1080/i.width),mutu=.9,d,c;
   for(let n=0;n<6;n++){c=el('canvas',{width:Math.round(i.width*q),height:Math.round(i.height*q)});c.getContext('2d').drawImage(i,0,0,c.width,c.height);d=c.toDataURL('image/webp',mutu);
@@ -63,10 +64,26 @@ function paket(q){const koin=el('input',{type:'number',min:1,value:q.coins||''})
   hapus.onclick=()=>c.remove();
   c.ambil=()=>({coins:+koin.value,price:'Rp'+(+harga.value).toLocaleString('id-ID'),label:label.value.trim()});return c}
 $('kat-tambah').onclick=()=>T.append(paket({}));
+let dipilih=[];
+const bundelApi=async body=>{const r=await fetch('/api/catalog?bundel=1',{method:'POST',headers:{'Content-Type':'application/json','x-admin-password':pass()},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({error:'Server gagal ('+r.status+')'}));if(!r.ok)throw Error(j.error)};
+function daftarBundel(semua,bundel){dipilih=[];$('b-info').textContent='';
+  $('b-pilih').replaceChildren(...semua.map(p=>{const cek=el('input',{type:'checkbox'});
+    cek.onchange=()=>{dipilih=cek.checked?[...dipilih,p]:dipilih.filter(x=>x!==p);$('b-info').textContent=dipilih.length?dipilih.length+' produk dipilih':''};
+    const img=el('img',{src:p.gambar,alt:p.name,loading:'lazy'});img.onclick=()=>lihat(p.gambar);
+    return el('div',{className:'pilih'},img,el('label',{},cek,' '+p.name),el('small',{},CAT[p.cat]))}));
+  $('b-ada').replaceChildren(...bundel.map(b=>{const isi=b.items.map(id=>semua.find(p=>p.id===id)).filter(Boolean),hapus=el('button',{type:'button',className:'btn del',textContent:'Hapus bundling'}),info=el('small',{});
+    hapus.onclick=async()=>{if(!hapus.dataset.y){hapus.dataset.y=1;hapus.textContent='Ketuk lagi';return}try{await bundelApi({del:b.id});muat()}catch(e){info.textContent=e.message}};
+    return el('div',{className:'pc'},el('b',{},b.name),el('small',{},(b.price?b.price+' koin':'Gratis')+' \u00b7 '+isi.length+' produk: '+isi.map(p=>p.name).join(', ')),el('div',{className:'isi'},...isi.map(p=>ubin(p.gambar))),hapus,info)}))}
+$('b-buat').onclick=async()=>{const m=$('b-msg'),b=$('b-buat'),name=$('b-nama').value.trim();m.className='msg';b.disabled=true;
+  try{if(!dipilih.length||!name)throw Error('Pilih produk dan isi nama bundling');m.textContent='Menyimpan...';
+    await bundelApi({name,price:$('b-harga').value,items:dipilih.map(p=>p.id)});
+    $('b-nama').value='';await muat();m.textContent='Bundling jadi.';m.className='msg ok'}
+  catch(e){m.textContent=e.message;m.className='msg err'}b.disabled=false};
 async function muat(){M.textContent='Memuat...';M.className='msg';S.disabled=$('kat-tambah').disabled=true;
   try{const[d,c,pk]=await Promise.all([json('/produk.json'),json('/api/catalog'),json('/api/catalog?paket=1').catch(()=>({items:[]}))]);
     DEF=d;LAMA=c.products||[];
-    const unggahan=(pk.items||[]).map(kartuUnggahan);
+    const unggahan=(pk.items||[]).map(kartuUnggahan);const bd=await json('/api/catalog?bundel=1');daftarBundel([...(pk.items||[]).map(p=>Object.assign({},p,{gambar:(p.images||[])[0]||''})),...d.items.map(p=>Object.assign({},p,{gambar:'/pv/'+p.id+'.webp',name:(LAMA.find(x=>x.id===p.id)||{}).name||p.name}))],bd.items||[]);
     P.replaceChildren(...unggahan,...d.items.map(p=>kartu(p,LAMA.find(x=>x.id===p.id)||{})));
     const ada=c.packs&&c.packs.length?c.packs:d.packs.map(q=>({coins:q[0],price:q[1],label:q[2]}));
     T.replaceChildren(...ada.map(paket));M.textContent='';S.disabled=$('kat-tambah').disabled=false;dimuat=true}
