@@ -115,6 +115,23 @@
   .stk-cell select{width:100%; margin-top:6px; font-size:12px;}
   .stk-cell .row{margin-top:6px; gap:6px;}
   .stk-cell .btn{padding:6px 8px; font-size:12px;}
+  #menu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+  #menu>*{padding:11px 4px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 13px system-ui,sans-serif;text-align:center;text-decoration:none}
+  #menu>.on{background:var(--ink);color:#fff}
+  #app.kat>:not(#menu):not(#katalog),#app.unggah>:not(#menu):not(#unggah){display:none!important}
+  #app:not(.kat)>#katalog,#app:not(.unggah)>#unggah{display:none}
+  #unggah input:not([type=file]),#unggah textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:15px system-ui,sans-serif;background:#fff;color:var(--ink)}
+  .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .pc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:5px;min-width:0}
+  .pc img{width:100%;height:130px;object-fit:contain;background:#f4eef2;border-radius:8px}
+  .pc small{color:var(--muted);font-size:10px}
+  .pc label{margin:0;font-size:10px;color:var(--muted)}
+  .pc input:not([type=checkbox]),.pc textarea{width:100%;min-width:0;padding:6px;border:1px solid var(--line);border-radius:8px;font:12px system-ui,sans-serif;color:var(--ink);background:#fff}
+  .pc textarea{resize:vertical;min-height:54px}
+  .pc .hd input{margin:0;flex:none}
+  .pc .hd{display:flex;align-items:center;gap:2px;font-size:10px;color:var(--ink)}
+  #katalog h2{margin:18px 0 10px}
 </style>
 </head>
 <body>
@@ -131,6 +148,28 @@
   </section>
 
   <div id="app" hidden>
+    <nav id="menu"><button type="button" data-m="kelola" class="on">Kelola</button><button type="button" data-m="katalog">Katalog</button><button type="button" data-m="unggah">Upload produk</button></nav>
+    <div id="unggah" class="card">
+      <h2>Upload produk ke marketplace</h2>
+      <label for="u-nama">Judul produk</label><input type="text" id="u-nama">
+      <label for="u-cat">Kategori</label><select id="u-cat"><option value="kolase">Kolase</option><option value="wallpaper">Wallpaper</option><option value="bingkai">Bingkai</option><option value="carousel">Carousel</option><option value="stiker">Stiker</option></select>
+      <label for="u-harga">Harga koin (0 = gratis)</label><input type="number" id="u-harga" min="0" value="0">
+      <label for="u-desk">Deskripsi</label><textarea id="u-desk"></textarea>
+      <label for="u-file">Gambar</label><input type="file" id="u-file" accept="image/*" multiple>
+      <p class="muted">Area foto harus hijau (#00FF00) atau transparan. Carousel: satu gambar memanjang, tinggi 1350, lebar 1080 x jumlah slide. Stiker: PNG transparan.</p>
+      <div class="g3" id="u-prev"></div>
+      <button type="button" class="btn pink" id="u-kirim" style="width:100%;margin-top:14px">Upload produk</button>
+      <div class="msg" id="u-msg"></div>
+    </div>
+    <div id="katalog">
+      <h2>Katalog Marketplace</h2>
+      <p class="muted">Isi kolom sama dengan yang tampil di aplikasi. Ubah yang perlu lalu ketuk Simpan.</p>
+      <div class="g3" id="kat-produk"></div>
+      <h2>Paket top up</h2>
+      <div class="g2" id="kat-packs"></div>
+      <button type="button" class="btn" id="kat-simpan" style="width:100%;margin-top:14px" disabled>Simpan katalog</button>
+      <div class="msg" id="kat-msg"></div>
+    </div>
     <section class="card">
       <h2>Tambah bingkai</h2>
       <p class="muted">Unggah PNG, WebP, atau GIF (animasi didukung) dari Canva, atau video MP4 / WebM sebagai bingkai bergerak (disarankan sekitar 10 detik; di aplikasi akan diulang otomatis sampai video pengguna selesai). Lubang foto dikenali otomatis dari bagian transparan atau warna polos hijau, magenta, cyan, atau kuning. Maksimal 6 lubang. Bingkai tampil di aplikasi saat jumlah foto yang dipilih sama dengan jumlah lubangnya. Mendukung strip 1 sampai 6 foto; jika deteksi otomatis tidak sesuai, gunakan pengaturan lubang manual di bawah pratinjau.</p>
@@ -3175,7 +3214,7 @@ function sbgRemove(src,o){
 })();
 
 </script>
-<a href="/katalog.html" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:10px 16px;border-radius:99px;background:#5a2a0e;color:#fff;font-weight:700;text-decoration:none">Katalog marketplace</a>
+<script src="/katalog.js"></script>
 
 </body>
 </html>

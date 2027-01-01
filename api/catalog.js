@@ -15,6 +15,14 @@ export default async function handler(req, res) {
         if (!pw || req.headers['x-admin-password'] !== pw) return res.status(401).json({ error: 'Password salah' });
         const { del: hapus, cat, name, price, images, id: pid, part, data, count } = req.body || {};
         const okId = typeof pid === 'string' && /^pk\d+$/.test(pid);
+        if (req.body && req.body.edit) {
+          const lama = all.filter((x) => okId && x.pathname.startsWith('snapin/paket-' + pid));
+          if (!lama.length || !String(name || '').trim()) return res.status(400).json({ error: 'Produk tidak ditemukan atau nama kosong' });
+          const isi = JSON.parse((await readBlob(lama[0].url)).buffer.toString());
+          Object.assign(isi, { name: String(name).trim(), price: Math.max(0, Number(price) || 0), desc: String(req.body.desc || '').slice(0, 200) });
+          await putAuto('snapin/paket-' + pid + '.json', JSON.stringify(isi), { contentType: 'application/json' });
+          return res.status(200).json({ ok: true });
+        }
         if (part !== undefined) {
           if (!okId || !(part >= 0 && part < 40) || !String(data).startsWith('data:image/')) return res.status(400).json({ error: 'Gambar tidak valid' });
           await putAuto('snapin/paketimg-' + pid + '_' + Number(part) + '_', data, { contentType: 'text/plain' });
@@ -23,7 +31,7 @@ export default async function handler(req, res) {
         if (hapus) { const img = (await list({ prefix: 'snapin/paketimg-' + hapus + '_', ...opt })).blobs; const b = all.filter((x) => x.pathname.includes(hapus)).concat(img); if (b.length) await del(b.map((x) => x.url), opt); return res.status(200).json({ ok: true }); }
         if (!['bingkai', 'kolase', 'wallpaper', 'carousel', 'stiker'].includes(cat) || !name || !Array.isArray(images) || !images.length) return res.status(400).json({ error: 'Data tidak lengkap' });
         const id = okId ? pid : 'pk' + Date.now();
-        await putAuto('snapin/paket-' + id + '.json', JSON.stringify({ id, cat, name, price: Math.max(0, Number(price) || 0), images, count }), { contentType: 'application/json' });
+        await putAuto('snapin/paket-' + id + '.json', JSON.stringify({ id, cat, name, price: Math.max(0, Number(price) || 0), desc: String(req.body.desc || '').slice(0, 200), images, count }), { contentType: 'application/json' });
         return res.status(200).json({ ok: true });
       }
       if (req.query.id) {
